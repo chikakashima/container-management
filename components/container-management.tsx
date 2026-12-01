@@ -497,7 +497,8 @@ export function ContainerManagement() {
     [customers, inventoryKanaGroup, inventoryCustomerQuery],
   )
   const matchesInventoryCustomer = (item: { customerId?: string; companyName: string }) => {
-    if (!inventoryCustomerId) return true
+    // 検索語や五十音が入力中でも顧客が確定されていない場合は全社表示しない。
+    if (!inventoryCustomerId) return !inventoryCustomerQuery.trim() && !inventoryKanaGroup
     if (item.customerId) return item.customerId === inventoryCustomerId
     const selectedCustomer = customers.find((customer) => customer.id === inventoryCustomerId)
     return selectedCustomer ? normalize(item.companyName) === normalize(customerDisplayName(selectedCustomer)) || normalize(item.companyName) === normalize(selectedCustomer.name) : false
@@ -1675,6 +1676,7 @@ export function ContainerManagement() {
                 {inventoryCustomerCandidates.map((customer) => <option key={customer.id} value={customer.id}>{customerOption(customer)}</option>)}
               </select>
             </label> : null}
+            {(inventoryCustomerQuery.trim() || inventoryKanaGroup) && !inventoryCustomerId ? <p role="status" className="mt-2 text-sm font-bold text-amber-800">候補一覧から排出事業者を選択してください。選択が確定するまで設置情報は表示しません。</p> : null}
             {inventoryCustomerId ? <button type="button" className="mt-2 text-xs font-bold text-emerald-800 underline" onClick={() => { setInventoryCustomerQuery(''); setInventoryCustomerId('') }}>排出事業者の選択を解除</button> : null}
           </div>
         </div>
